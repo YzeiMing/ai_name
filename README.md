@@ -38,16 +38,16 @@
 
 前置条件：Python 3.10（实测 3.10.4）、MySQL 8 已启动且建好 `ai_name` 库、一个可用的 DeepSeek API Key。
 
-依赖装在上层目录 `E:\CS\pyFastApi\study\.venv`，项目本身没有 requirements.txt：
+依赖清单见 `requirements.txt`（本项目实测把 venv 建在上层 `E:\CS\pyFastApi\study\.venv`）：
 
 ```powershell
 cd E:\CS\pyFastApi\study
 .\.venv\Scripts\Activate.ps1
-# 换机器时按这行重新装依赖
-pip install fastapi uvicorn sqlalchemy aiomysql alembic fastapi-mail aiosmtplib pyjwt "pwdlib[argon2]" python-dotenv email-validator langchain langchain-deepseek
+pip install -r ai_name\requirements.txt
 
 cd ai_name
-alembic upgrade head                            # 建表 / 升到最新版本
+copy .env.example .env                         # 再按下面的表把值填进去
+alembic upgrade head                           # 建表 / 升到最新版本
 python -m uvicorn main:app --reload --port 8000
 ```
 
@@ -109,7 +109,7 @@ ai_name/
 | `MAIL_FROM`、`MAIL_FROM_NAME` | 发件地址、发件人显示名 |
 | `MAIL_STARTTLS`、`MAIL_SSL_TLS` | 587 端口用 STARTTLS，465 端口用 SSL |
 
-`.env` 已写进 `.gitignore`，不会提交到仓库。
+`.env` 已写进 `.gitignore`，不会提交到仓库；仓库里放的是占位符模板 `.env.example`，克隆后复制一份改值即可。
 
 ## 踩过的坑
 
