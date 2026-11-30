@@ -3,3 +3,5 @@ node_modules/
 unpackage/
 .hbuilderx/
 .DS_Store
+__pycache__/
+*.pyc

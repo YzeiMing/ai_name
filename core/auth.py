@@ -10,6 +10,22 @@ from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
 
 from threading import Lock
+import warnings
+
+# 启动前先校验密钥，避免运行到登录接口时才抛难以理解的异常
+if not config.JWT_SECRET_KEY:
+    raise RuntimeError(
+        "未配置 JWT_SECRET_KEY，请在 ai_name/.env 中填写。"
+        "可用命令生成：python -c \"import secrets; print(secrets.token_hex(32))\""
+    )
+
+if len(config.JWT_SECRET_KEY.encode("utf-8")) < 32:
+    warnings.warn(
+        "JWT_SECRET_KEY 少于 32 字节，HS256 签名强度不足，"
+        "建议换成 64 位十六进制字符串（python -c \"import secrets; print(secrets.token_hex(32))\"）",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 
 class SingletonMeta(type):
     """
@@ -39,7 +55,7 @@ class AuthHandler(metaclass=SingletonMeta):
 
     def _encode_token(self, user_id: int, type: TokenTypeEnum):
         payload = dict(
-            iss=user_id,
+            iss=str(user_id),
             sub=str(type.value)
         )
         to_encode = payload.copy()

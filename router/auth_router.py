@@ -32,7 +32,7 @@ async def get_email_code(
     message = MessageSchema(
         subject="注册验证码",
         recipients=[email],
-        body=f"您的验证码为：{code},5分钟内有效",
+        body=f"您的验证码为：{code}，10分钟内有效",
         subtype=MessageType.plain
     )
 
@@ -65,7 +65,7 @@ async def register(
         raise HTTPException(400, detail="该邮箱已经存在")
     #2.校验验证码是否正确
     email_code_repo = EmailCodeRepository(session=session)
-    email_code_match =  email_code_repo.check_email_code(email=str(data.email), code=str(data.code))
+    email_code_match = await email_code_repo.check_email_code(email=str(data.email), code=str(data.code))
     if not email_code_match:
         raise HTTPException(400, detail="验证码错误")
     try:

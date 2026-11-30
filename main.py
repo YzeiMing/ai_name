@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi_mail import FastMail, MessageSchema, MessageType, NameEmail
 from fastapi import Depends
 
@@ -9,6 +10,15 @@ from router.auth_router import router as auth_router
 from router.name_router import router as name_router
 
 app = FastAPI()
+
+# uni-app 在浏览器（H5）里跑时是 localhost:8080，和后端 8000 不同源，不加这个请求会被浏览器拦掉。
+# 仅用于本地演示；正式部署时把 allow_origins 改成自己的域名。
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth_router)
 app.include_router(name_router)

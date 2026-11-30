@@ -25,7 +25,7 @@ class EmailCodeRepository:
             email_code: EmailCode | None = await self.session.scalar(stmt)
             if not email_code:
                 return False
-            if (datetime.now() - email_code.created_at) < timedelta(minutes=10):
+            if (datetime.now() - email_code.created_at) > timedelta(minutes=10):
                 return False
             return True
 

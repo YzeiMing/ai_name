@@ -17,7 +17,7 @@
             v-model="form.username"
             class="input"
             type="text"
-            placeholder="2-12位字母/数字/中文"
+            placeholder="4-12位字母/数字/中文"
             placeholder-class="placeholder"
             maxlength="12"
           />
@@ -47,9 +47,9 @@
             v-model="form.code"
             class="input code-input"
             type="number"
-            placeholder="请输入6位验证码"
+            placeholder="请输入4位验证码"
             placeholder-class="placeholder"
-            maxlength="6"
+            maxlength="4"
           />
           <button
             class="code-btn"
@@ -133,19 +133,22 @@ const onSendCode = async() => {
     return
   }
 
-  // 模拟发送
-  uni.showToast({ title: '验证码已发送', icon: 'success' })
-  countdown.value = 60
-  const timer = setInterval(() => {
-    if (countdown.value > 0) {
-      countdown.value--
-    } else {
-      clearInterval(timer)
-    }
-  }, 1000)
-  
-  let result = await http.getEmailCode(form.email)
-  console.log("result",result);
+  // 请求成功后再提示和倒计时，发送失败要能看到原因
+  try {
+    const result = await http.getEmailCode(form.email)
+    console.log("result", result)
+    uni.showToast({ title: '验证码已发送', icon: 'success' })
+    countdown.value = 60
+    const timer = setInterval(() => {
+      if (countdown.value > 0) {
+        countdown.value--
+      } else {
+        clearInterval(timer)
+      }
+    }, 1000)
+  } catch (e) {
+    uni.showToast({ title: e.message || '验证码发送失败', icon: 'none' })
+  }
 }
 
 const onRegister = async() => {
@@ -153,8 +156,8 @@ const onRegister = async() => {
     uni.showToast({ title: '请输入用户名', icon: 'none' })
     return
   }
-  if (form.username.length < 2) {
-    uni.showToast({ title: '用户名至少2位', icon: 'none' })
+  if (form.username.length < 4) {
+    uni.showToast({ title: '用户名至少4位', icon: 'none' })
     return
   }
   if (!form.email.trim()) {
@@ -171,7 +174,7 @@ const onRegister = async() => {
     return
   }
   if (form.code.length !== 4) {
-    uni.showToast({ title: '验证码为6位数字', icon: 'none' })
+    uni.showToast({ title: '验证码为4位数字', icon: 'none' })
     return
   }
   if (!form.password.trim()) {
@@ -203,11 +206,11 @@ const onRegister = async() => {
 	  uni.redirectTo({ url: '/pages/index/login/login' }) // 注册成功跳登录
   }catch(e){
 	  uni.showToast({
-		  title: e.message,
-		  icon: none
+		  title: e.message || '注册失败',
+		  icon: 'none'
 	  });
   }finally{
-	  loading.value = true
+	  loading.value = false
 	  uni.hideLoading()
   }
 }

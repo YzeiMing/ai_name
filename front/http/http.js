@@ -20,7 +20,12 @@ const request = (url, options) => {
 				if(statusCode == 200){
 					resolve(data);
 				}else{
-					const error = new Error(data.detail);
+					// 后端 422 时 detail 是数组，直接塞进 Error 会变成 [object Object]
+					const detail = data.detail;
+					const message = Array.isArray(detail)
+						? (detail[0] && detail[0].msg) || '参数校验失败'
+						: (detail || '请求失败');
+					const error = new Error(message);
 					error.statusCode = statusCode;
 					error.data = data;
 					reject(error);

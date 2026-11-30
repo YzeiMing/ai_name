@@ -73,6 +73,10 @@ const onLogin = async () => {
     uni.showToast({ title: '请输入密码', icon: 'none' })
     return
   }
+  if (form.password.length < 6) {
+    uni.showToast({ title: '密码至少6位', icon: 'none' })
+    return
+  }
 
   // 正则校验邮箱（简单版）
   const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -99,8 +103,8 @@ const onLogin = async () => {
 	  })
   }catch(e){
 	  uni.showToast({
-	  	title:e.message,
-		icon:none
+	  	title:e.message || '登录失败',
+		icon:'none'
 	  })
   }finally{
 	  loading.value = false;
